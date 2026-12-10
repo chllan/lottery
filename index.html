@@ -40,6 +40,9 @@ textarea:focus-visible,input:focus-visible,button:focus-visible{outline:3px soli
 .chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:10px 0 0;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--blue)}
 .count{color:var(--muted);font-size:14px;margin-top:8px}
+.seg{display:flex;gap:8px;margin-bottom:14px}
+.seg button{flex:1;padding:10px 14px}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
 button{font:inherit;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
 button:hover{border-color:var(--blue)}
 button.go{background:var(--coral);border-color:var(--coral);color:#fff;font-size:22px;font-weight:900;padding:14px 28px;border-radius:14px;width:100%}
@@ -77,6 +80,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   <p class="sub">貼上名單、設定人數,按下按鈕就開獎。</p>
   <div class="grid">
     <section class="panel">
+      <div class="seg" id="seg"><button type="button" data-p="tue">週二名單</button><button type="button" data-p="thu">週四名單</button></div>
       <label for="names">參加名單(一行一位,或用逗號分隔)</label>
       <textarea id="names" placeholder="小明&#10;小華&#10;小美"></textarea>
       <div class="count" id="count"></div>
@@ -88,7 +92,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
         <span>位</span>
       </div>
       <div class="row">
-        <button id="sample" type="button">載入範例名單</button>
+        
         <button id="reset" type="button">清除中獎紀錄</button>
       </div>
     </section>
@@ -125,8 +129,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     $('count').textContent='共 '+total+' 人'+(exclude.checked&&rounds.length?',還有 '+left+' 人可抽':'');
     var max=Math.max(left,1);nEl.max=max;
   }
-  function save(){try{localStorage.setItem('raffle',JSON.stringify({t:namesEl.value,n:nEl.value,d:dedupe.checked,e:exclude.checked}))}catch(e){}}
-  function load(){try{var s=JSON.parse(localStorage.getItem('raffle')||'null');if(s){namesEl.value=s.t||'';nEl.value=s.n||1;dedupe.checked=s.d!==false;exclude.checked=s.e!==false}}catch(e){}}
+  function save(){try{localStorage.setItem('raffle',JSON.stringify({t:namesEl.value,n:nEl.value,d:dedupe.checked,e:exclude.checked,p:cur}))}catch(e){}}
+  function load(){try{var s=JSON.parse(localStorage.getItem('raffle')||'null');if(s){namesEl.value=s.t||'';nEl.value=s.n||1;dedupe.checked=s.d!==false;exclude.checked=s.e!==false;cur=s.p||null}}catch(e){}}
 
   function tickets(arr,start){
     var h='<div class="tickets">';
@@ -179,16 +183,26 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     })();
   }
 
+  var PRESETS={
+    thu:'長濱01曾語玟 長濱02李思侑 長濱03趙雪涓 長濱04林郁萱 長濱05唐于晴 長濱06姜彥竹 長濱07吳姵瑾 長濱08項嘉菁 長濱09周姸伶 長濱10施承均 長濱11江宥樺 長濱12簡辰羽 忠孝01彭心榆 忠孝02張妤亘 忠孝03馮冠萱 忠孝04王亭雅 忠孝05鄭瑋甯 忠孝06王芷均 忠孝07周家卉 忠孝08林玟瑄 忠孝09張雅萱 忠孝10徐愷彤 忠孝11陳詩欣 忠孝12林雨蓉'.split(' '),
+    tue:'長濱01古沁融 長濱02李芯緣 長濱03林姵辰 長濱04盧旻瑄 長濱05陳豊鈞 長濱06柯景翔 長濱07陳品妤 長濱08張歆宜 長濱09謝家萓 長濱10姚沐蓁 長濱11彭郁甯 長濱12梁昕濡 忠孝01林仕恩 忠孝02柯奕瑄 忠孝03陳忻瑩 忠孝04吳欣霙 忠孝05張孟慈 忠孝06邱渝喬 忠孝07張雅萱 忠孝08邱若閔 忠孝09周家卉 忠孝10詹家婕 忠孝11謝宜臻 忠孝12曾柔諭'.split(' ')
+  };
+  var cur=null;
+  function mark(){var bs=document.querySelectorAll('#seg button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-p')===cur)}
+  function setPreset(p){
+    $('reset').click();cur=p;namesEl.value=PRESETS[p].join('\n');mark();updateCount();save();
+  }
+  $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!busy)setPreset(b.getAttribute('data-p'))});
   go.addEventListener('click',draw);
   $('reset').addEventListener('click',function(){
     rounds=[];$('current').innerHTML='';$('history').innerHTML='';msg.textContent='';
     stage.className='stage hint';big.textContent='準備好就開始吧';go.textContent='開始抽獎';updateCount();
   });
-  $('sample').addEventListener('click',function(){
+  var sm=$('sample');if(sm)sm.addEventListener('click',function(){
     namesEl.value='小明\n小華\n小美\n阿傑\n小琳\n大雄\n靜香\n胖虎\n小夫\n哆啦A夢';updateCount();save();
   });
   [namesEl,nEl,dedupe,exclude].forEach(function(el){el.addEventListener('input',function(){updateCount();save()});el.addEventListener('change',function(){updateCount();save()})});
-  load();updateCount();
+  load();if(!namesEl.value.trim()){setPreset(new Date().getDay()===2?'tue':'thu')}else{mark();updateCount()}
 })();
 </script>
 </body>
