@@ -1,418 +1,195 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>幸運抽獎器</title>
-  <style>
-    :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 2rem 1rem;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 900px;
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 1.5rem;
-    }
-
-    @media (max-width: 768px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--border);
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    h2 {
-      font-size: 1.1rem;
-      color: var(--text);
-    }
-
-    .form-group {
-      margin-bottom: 1.25rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 0.35rem;
-    }
-
-    textarea {
-      width: 100%;
-      height: 220px;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      resize: vertical;
-      transition: border-color 0.2s;
-    }
-
-    textarea:focus, input[type="number"]:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    .row {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    input[type="number"] {
-      width: 90px;
-      padding: 0.5rem 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: normal;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-    }
-
-    button {
-      padding: 0.75rem 1.25rem;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background-color: var(--primary);
-      color: white;
-      flex: 1;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background-color: #f1f5f9;
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      background-color: #e2e8f0;
-    }
-
-    .stage {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      color: white;
-      border-radius: 12px;
-      padding: 2rem 1.5rem;
-      text-align: center;
-      min-height: 180px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 1.5rem;
-    }
-
-    .stage-title {
-      font-size: 0.85rem;
-      letter-spacing: 1px;
-      opacity: 0.9;
-      margin-bottom: 0.75rem;
-    }
-
-    .rolling-text {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      min-height: 3rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    .winner-badge {
-      background: rgba(255, 255, 255, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      padding: 0.4rem 1rem;
-      border-radius: 999px;
-      font-size: 1.25rem;
-      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.5); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-    }
-
-    .history-list {
-      max-height: 280px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .history-item {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
-    }
-
-    .history-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .history-winners {
-      font-weight: 600;
-      color: var(--primary);
-      font-size: 1rem;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      padding: 2rem 0;
-      font-size: 0.9rem;
-    }
-  </style>
+<meta charset="utf-8">
+<title>抽獎小幫手</title>
+<meta name="claude:search" content="線上抽獎工具。貼上自訂名單、設定中獎人數,按下按鈕後名字會快速跳動並抽出得獎者。可設定已中獎者不再重複抽出,並保留每一輪的得獎紀錄。類似抽籤、幸運轉盤或名單抽獎器。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#F2F4FF; --panel:#FFFFFF; --ink:#16172B; --muted:#5E6180; --line:#D9DCF2;
+  --blue:#2B3FE0; --blue-ink:#FFFFFF; --coral:#FF5A5F; --stage:#2B3FE0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1020; --panel:#1A1C36; --ink:#F1F2FF; --muted:#A3A7CC; --line:#30335A;
+    --blue:#7C8BFF; --blue-ink:#0F1020; --coral:#FF7A7E; --stage:#2535C4; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1020; --panel:#1A1C36; --ink:#F1F2FF; --muted:#A3A7CC; --line:#30335A;
+  --blue:#7C8BFF; --blue-ink:#0F1020; --coral:#FF7A7E; --stage:#2535C4; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(30px,6vw,46px);font-weight:900;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{font-weight:700;display:block;margin-bottom:6px}
+textarea{width:100%;height:280px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:10px 12px}
+input[type=number]{width:96px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:6px 10px}
+textarea:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:10px 0 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.count{color:var(--muted);font-size:14px;margin-top:8px}
+button{font:inherit;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff;font-size:22px;font-weight:900;padding:14px 28px;border-radius:14px;width:100%}
+button.go:disabled{opacity:.55;cursor:wait}
+.stage{background:var(--stage);color:#fff;border-radius:16px;min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;margin-bottom:14px;overflow:hidden}
+.stage .name{font-size:clamp(44px,12vw,112px);font-weight:900;line-height:1.15;word-break:break-all}
+.stage.hint .name{font-size:22px;font-weight:500;opacity:.85}
+.names{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px}
+.names span{line-height:1.2}
+.stage.s1 .names span{font-size:clamp(44px,12vw,112px)}
+.stage.s3 .names span{font-size:clamp(36px,9vw,72px)}
+.stage.s6 .names span{font-size:clamp(28px,6vw,52px)}
+.stage.s12 .names span{font-size:clamp(22px,4.5vw,38px)}
+.stage.sx .names span{font-size:clamp(18px,3.5vw,28px)}
+.stage.roll .name{filter:blur(.6px)}
+.msg{min-height:24px;color:var(--coral);font-weight:700;margin:8px 0 0;text-align:center}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.ticket{display:flex;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;animation:pop .35s both}
+.ticket b{background:var(--coral);color:#fff;min-width:52px;font-size:24px;display:flex;align-items:center;justify-content:center;font-weight:900;border-right:2px dashed var(--panel)}
+.ticket span{padding:16px 18px;font-weight:900;font-size:clamp(26px,5vw,38px);line-height:1.25;word-break:break-all}
+#history .tickets{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#history .ticket b{min-width:38px;font-size:16px}
+#history .ticket span{padding:10px 12px;font-weight:700;font-size:18px}
+.round{margin-top:18px}
+.round h3{margin:0;font-size:15px;color:var(--muted)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.ticket{animation:none}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+</style>
 </head>
 <body>
-
-<div class="container">
-  <div class="card">
-    <h1>🎯 抽獎設定</h1>
-    
-    <div class="form-group">
-      <label for="nameList">參加者名單（一行一位）</label>
-      <textarea id="nameList" placeholder="請輸入名單，每行一個人...">長濱02 李思侑
-長濱06 姜彥竹
-長濱10 施承均
-忠孝03 馮冠萱
-忠孝05 鄭瑋甯
-忠孝06 王芷均</textarea>
-      <div class="hint" id="countHint">總名單：6 人 ｜ 可抽人數：6 人</div>
-    </div>
-
-    <div class="form-group">
-      <label for="drawCount">每次抽出人數</label>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <h1>抽獎小幫手</h1>
+  <p class="sub">貼上名單、設定人數,按下按鈕就開獎。</p>
+  <div class="grid">
+    <section class="panel">
+      <label for="names">參加名單(一行一位,或用逗號分隔)</label>
+      <textarea id="names" placeholder="小明&#10;小華&#10;小美"></textarea>
+      <div class="count" id="count"></div>
+      <label class="chk"><input type="checkbox" id="dedupe" checked>自動移除重複名字</label>
+      <label class="chk"><input type="checkbox" id="exclude" checked>已中獎的人不再參加下一輪</label>
       <div class="row">
-        <input type="number" id="drawCount" value="1" min="1" max="100">
-        <label class="checkbox-label">
-          <input type="checkbox" id="excludeWinners" checked>
-          排除已中獎者
-        </label>
+        <label for="n" style="margin:0">本輪抽出</label>
+        <input type="number" id="n" min="1" value="1">
+        <span>位</span>
       </div>
-    </div>
-
-    <div class="btn-group">
-      <button type="button" class="btn-primary" id="drawBtn">開始抽獎</button>
-      <button type="button" class="btn-secondary" id="resetBtn">重置紀錄</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="stage">
-      <div class="stage-title" id="stageTitle">準備就緒</div>
-      <div class="rolling-text" id="displayArea">點擊「開始抽獎」</div>
-    </div>
-
-    <div class="history-header">
-      <h2>📜 中獎紀錄</h2>
-      <button type="button" class="btn-secondary" id="copyBtn" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">複製結果</button>
-    </div>
-    
-    <div class="history-list" id="historyList">
-      <div class="empty-state">尚未進行任何抽獎</div>
-    </div>
+      <div class="row">
+        <button id="sample" type="button">載入範例名單</button>
+        <button id="reset" type="button">清除中獎紀錄</button>
+      </div>
+    </section>
+    <section>
+      <div class="stage hint" id="stage"><div class="name" id="big">準備好就開始吧</div></div>
+      <button class="go" id="go" type="button">開始抽獎</button>
+      <div class="msg" id="msg" role="status"></div>
+      <div id="current"></div>
+      <div id="history"></div>
+    </section>
   </div>
 </div>
-
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const nameListEl = document.getElementById('nameList');
-    const countHintEl = document.getElementById('countHint');
-    const drawCountEl = document.getElementById('drawCount');
-    const excludeWinnersEl = document.getElementById('excludeWinners');
-    const drawBtn = document.getElementById('drawBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const copyBtn = document.getElementById('copyBtn');
-    const stageTitle = document.getElementById('stageTitle');
-    const displayArea = document.getElementById('displayArea');
-    const historyListEl = document.getElementById('historyList');
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var namesEl=$('names'),nEl=$('n'),dedupe=$('dedupe'),exclude=$('exclude');
+  var stage=$('stage'),big=$('big'),go=$('go'),msg=$('msg');
+  var rounds=[],busy=false;
 
-    let pastWinners = new Set();
-    let drawRound = 0;
-    let historyRecords = [];
-    let isDrawing = false;
+  function rnd(max){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
+  function parse(){
+    var list=namesEl.value.split(/[\n,,、;;\t]+/).map(function(s){return s.trim()}).filter(Boolean);
+    if(dedupe.checked){list=list.filter(function(x,i){return list.indexOf(x)===i})}
+    return list;
+  }
+  function available(){
+    if(!exclude.checked)return parse();
+    var drawn={};
+    rounds.forEach(function(r){r.forEach(function(w){drawn[w]=(drawn[w]||0)+1})});
+    return parse().filter(function(x){if(drawn[x]>0){drawn[x]--;return false}return true});
+  }
+  function updateCount(){
+    var total=parse().length,left=available().length;
+    $('count').textContent='共 '+total+' 人'+(exclude.checked&&rounds.length?',還有 '+left+' 人可抽':'');
+    var max=Math.max(left,1);nEl.max=max;
+  }
+  function save(){try{localStorage.setItem('raffle',JSON.stringify({t:namesEl.value,n:nEl.value,d:dedupe.checked,e:exclude.checked}))}catch(e){}}
+  function load(){try{var s=JSON.parse(localStorage.getItem('raffle')||'null');if(s){namesEl.value=s.t||'';nEl.value=s.n||1;dedupe.checked=s.d!==false;exclude.checked=s.e!==false}}catch(e){}}
 
-    function getCleanNames() {
-      return nameListEl.value
-        .split('\n')
-        .map(name => name.trim())
-        .filter(name => name.length > 0);
+  function tickets(arr,start){
+    var h='<div class="tickets">';
+    arr.forEach(function(w,i){h+='<div class="ticket" style="animation-delay:'+(i*70)+'ms"><b>'+(start+i)+'</b><span>'+esc(w)+'</span></div>'});
+    return h+'</div>';
+  }
+  function esc(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  function renderHistory(){
+    var h='';
+    for(var i=rounds.length-2;i>=0;i--){
+      h+='<div class="round"><h3>第 '+(i+1)+' 輪('+rounds[i].length+' 位)</h3>'+tickets(rounds[i],1).replace(/animation-delay:\d+ms/g,'animation-delay:0ms')+'</div>';
     }
+    $('history').innerHTML=h;
+  }
 
-    function updateCountHint() {
-      const allNames = getCleanNames();
-      const availableNames = excludeWinnersEl.checked 
-        ? allNames.filter(n => !pastWinners.has(n))
-        : allNames;
-      
-      countHintEl.textContent = `總名單：${allNames.length} 人 ｜ 可抽人數：${availableNames.length} 人`;
-    }
+  function draw(){
+    if(busy)return;
+    msg.textContent='';
+    var pool=available(),n=parseInt(nEl.value,10);
+    if(!pool.length){msg.textContent='名單是空的,或所有人都已中獎。請新增名單或清除中獎紀錄。';return}
+    if(!n||n<1){msg.textContent='請輸入至少 1 位。';return}
+    if(n>pool.length){n=pool.length;nEl.value=n;msg.textContent='可抽人數只有 '+n+' 位,已自動調整。'}
+    var picked=[],copy=pool.slice();
+    for(var i=0;i<n;i++){picked.push(copy.splice(rnd(copy.length),1)[0])}
+    busy=true;go.disabled=true;go.textContent='抽獎中…';
+    stage.className='stage roll';$('current').innerHTML='';
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var t=setInterval(function(){big.textContent=pool[rnd(pool.length)]},70);
+    setTimeout(function(){
+      clearInterval(t);
+      rounds.push(picked);
+      stage.className='stage '+(n===1?'s1':n<=3?'s3':n<=6?'s6':n<=12?'s12':'sx');
+      big.innerHTML='<div class="names">'+picked.map(function(w){return '<span>'+esc(w)+'</span>'}).join('')+'</div>';
+      $('current').innerHTML='';
+      updateCount();
+      go.disabled=false;go.textContent='再抽一輪';busy=false;
+      if(!reduce)confetti();
+    },reduce?300:2000);
+  }
 
-    function shuffle(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
+  function confetti(){
+    var c=$('fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+    var cols=['#FF5A5F','#2B3FE0','#FFC53D','#2FBF71','#8B5CF6'];
+    var ps=[];for(var i=0;i<120;i++)ps.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-2,s:Math.random()*7+4,c:cols[i%5],r:Math.random()*6});
+    var f=0;(function loop(){
+      x.clearRect(0,0,c.width,c.height);
+      ps.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+      if(++f<110)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height);
+    })();
+  }
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    function renderHistory() {
-      if (historyRecords.length === 0) {
-        historyListEl.innerHTML = '<div class="empty-state">尚未進行任何抽獎</div>';
-        return;
-      }
-
-      historyListEl.innerHTML = historyRecords.map(item => `
-        <div class="history-item">
-          <div class="history-meta">
-            <span>第 ${item.round} 輪（抽出 ${item.winners.length} 人）</span>
-            <span>${item.time}</span>
-          </div>
-          <div class="history-winners">${item.winners.map(escapeHtml).join('、')}</div>
-        </div>
-      `).join('');
-    }
-
-    function finalizeDraw(pool, count) {
-      const winners = shuffle(pool).slice(0, count);
-      
-      winners.forEach(w => pastWinners.add(w));
-      drawRound++;
-
-      stageTitle.textContent = `🎉 第 ${drawRound} 輪中獎名單`;
-      displayArea.innerHTML = winners
-        .map(w => `<div class="winner-badge">${escapeHtml(w)}</div>`)
-        .join('');
-
-      const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-      historyRecords.unshift({
-        round: drawRound,
-        time: now,
-        winners: winners
-      });
-
-      renderHistory();
-      updateCountHint();
-
-      isDrawing = false;
-      drawBtn.disabled = false;
-    }
-
-    drawBtn.addEventListener('click', () => {
-      if (isDrawing) return;
-
-      const allNames = getCleanNames();
-      if (allNames.length === 0) {
-        alert('請先輸入參加者名單！');
-        return;
-      }
-
-      const pool = excludeWinnersEl.checked
+  go.addEventListener('click',draw);
+  $('reset').addEventListener('click',function(){
+    rounds=[];$('current').innerHTML='';$('history').innerHTML='';msg.textContent='';
+    stage.className='stage hint';big.textContent='準備好就開始吧';go.textContent='開始抽獎';updateCount();
+  });
+  $('sample').addEventListener('click',function(){
+    namesEl.value='小明\n小華\n小美\n阿傑\n小琳\n大雄\n靜香\n胖虎\n小夫\n哆啦A夢';updateCount();save();
+  });
+  [namesEl,nEl,dedupe,exclude].forEach(function(el){el.addEventListener('input',function(){updateCount();save()});el.addEventListener('change',function(){updateCount();save()})});
+  load();updateCount();
+})();
+</script>
+</body>
+</html>
